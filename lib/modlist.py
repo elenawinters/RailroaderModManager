@@ -110,10 +110,12 @@ def export_modlist(packformat: str, path: Path, mods: list = None):
                 if moddat['name'] is not None:
                     mod_name[f'{moddat['modid']}{patch}'] = moddat['name']
                 continue
+            author_repo = f'%{meta.author}+{meta.repo}' if meta.author and meta.repo else ''
             for file in fileids:
-                modlist.append(f'{meta.game}-{meta.mod}#{file}{patch}')
+                strict_id = f'{meta.game}-{meta.mod}{author_repo}#{file}{patch}'
+                modlist.append(strict_id)
                 if moddat['name'] is not None:
-                    mod_name[f'{meta.game}-{meta.mod}#{file}{patch}'] = moddat['name']
+                    mod_name[strict_id] = moddat['name']
     else:
         modlist = mods
 

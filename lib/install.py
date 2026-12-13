@@ -35,6 +35,10 @@ async def check_mod(id_string):
             from lib.provider.github import init
             await init(id_string)
             return
+        case 'rrm':
+            from lib.provider.railroadermods import init
+            await init(id_string)
+            return
         case 'patch':
             pass
         case 'url' | 'offsite':
@@ -104,7 +108,7 @@ async def install_mods(moddat):
         local_patch = msgpack.unpackb(base64.b64decode(patch)) if patch else None
         payload = base64.b85decode(payload).decode() if payload else None
 
-        patch = msgpack.unpackb(base64.b64decode(global_patch))
+        patch = msgpack.unpackb(base64.b64decode(global_patch)) if global_patch else {}
         if local_patch:
             patch.update(local_patch)
 

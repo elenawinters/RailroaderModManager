@@ -86,6 +86,18 @@ Deliminated queries search for any match of any term and are case insensitive. I
 
 This is the opposite of the search query. If there's a match, we skip the file.
 
+### RailroaderMods.com (`rrm`)
+
+Mods hosted on [railroadermods.com](https://railroadermods.com) can be managed directly without an API key or manual browser downloads — RMM streams the release archive straight into its `cache/` folder and verifies its SHA-256 checksum.
+
+Valid `rrm` formats (reuses the standard RMM-ID syntax):
+- `railroader-rrm%slug+ela-meat-packing` (by site slug — single newest release)
+- `railroader-rrm%jamesplotts+ela-meat-packing` (by MoW `<namespace>+<name>` identifier)
+- `railroader-rrm@0.3.3%slug+ela-meat-packing` (specific version)
+- `railroader-rrm%slug+ela-meat-packing#387` (specific file ID)
+
+Every mod page on railroadermods.com has a **Copy RMM-ID** button, and bulk `.rmmpack` / `.json` lists can be generated from `https://railroadermods.com/api/v1/rmm/pack?mode=rrm`.
+
 ### RMM-ID In Other Games
 
 The RMM-ID format works for anything hosted on Nexus Mods. This includes other games, although right now, I cannot guarantee that it will work.

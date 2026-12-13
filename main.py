@@ -12,7 +12,7 @@ from bad_path import is_dangerous_path
 from lib.patchlib import patcher
 from lib.args import handle_args
 from utils import setup_logging
-from lib.provider import nexus
+from lib.provider import nexus, railroadermods
 from lib.data import data
 from pathlib import Path
 import aiofiles.os
@@ -65,6 +65,7 @@ async def refresh_nexus_data_and_install():
         json.dump(nexus.VCACHE, f, indent=4)
 
     nexus.VCACHE = {}
+    railroadermods.VCACHE = {}
 
     if config['settings'].getboolean('offsite_open') == True:
         if datetime.now() - timedelta(days=config['settings'].getint('offsite_frequency')) > datetime.strptime(config['settings']['offsite_last_open'], DATE_FORMAT):
@@ -92,7 +93,8 @@ async def refresh_nexus_data_and_install():
 
     log.info("All pending update files are present. Proceeding with installation...")
 
-    install.global_patch = data.base['mods'].find_one(modid = 'global-patch').get('patch', None)
+    global_patch_row = data.base['mods'].find_one(modid = 'global-patch')
+    install.global_patch = global_patch_row.get('patch', None) if global_patch_row else None
     log.critical(install.global_patch)
 
     try:
