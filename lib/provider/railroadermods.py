@@ -27,7 +27,6 @@ setup_logging(log)
 # I realized about half-way through making this that RailroaderMods has implemented RMM specific API endpoints.
 # While I could use those, I'd rather take advantage of the more generic API.
 
-
 class API:
     @staticmethod
     async def get_mod_files(repo):
@@ -113,7 +112,8 @@ async def init(id_string):
         
         if not await does_zipfile_exist(Path(system.DOWNLOADS_PATH, file['filename']), True, False) and \
            not await does_zipfile_exist(Path(system.CACHE_PATH, file['filename']), True, False):
-            response = await web.Client(f'https://railroadermods.com/api/v1/download/{file["id"]}').async_get()
+            # TODO: Make this stream the download instead of doing it to what I assume is RAM first.
+            response = await web.Client(f'https://railroadermods.com/api/v1/download/{file["id"]}', headers={"user-agent": "RailroaderModManager/RMM"}).async_get()
             with open(Path(system.CACHE_PATH, file['filename']), 'wb') as f:
                 for chunk in response.iter_bytes():
                     if not chunk:
