@@ -3,19 +3,14 @@ from lib.rmmlib import DELIMITER, parse_id_string
 from lib.system import does_zipfile_exist
 from collections import OrderedDict
 from utils import setup_logging
-from lib.config import config
-from datetime import datetime
 from lib.data import data
 from pathlib import Path
-from sqids import Sqids
 from lib import system
 from lib import web
-import fnmatch
 import logging
 import json
 import copy
 import sys
-import re
 
 
 log = logging.getLogger(__name__)
@@ -113,7 +108,7 @@ async def init(id_string):
         if not await does_zipfile_exist(Path(system.DOWNLOADS_PATH, file['filename']), True, False) and \
            not await does_zipfile_exist(Path(system.CACHE_PATH, file['filename']), True, False):
             # TODO: Make this stream the download instead of doing it to what I assume is RAM first.
-            response = await web.Client(f'https://railroadermods.com/api/v1/download/{file["id"]}', headers={"user-agent": "RailroaderModManager/RMM"}).async_get()
+            response = await web.Client(f'https://railroadermods.com/api/v1/download/{file["id"]}', timeout=120, headers={"user-agent": "RailroaderModManager/RMM"}).async_get()
             with open(Path(system.CACHE_PATH, file['filename']), 'wb') as f:
                 for chunk in response.iter_bytes():
                     if not chunk:

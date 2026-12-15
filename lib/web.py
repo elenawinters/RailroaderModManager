@@ -10,12 +10,6 @@ class Client:
         self.kwargs = kwargs
         self.url = url
 
-    async def __aenter__(self):
-        pass
-
-    async def __aexit__(self, exc_type, exc, tb):
-        pass
-
     def post(self, json):
         try:
             with httpx.Client() as client:
