@@ -42,7 +42,7 @@ async def check_mod(id_string):
                     system.open_url(meta.version)
                 return 'offsite'
         case 'rrmods' | 'rrm':
-            from lib.provider.railroadermods import init
+            from lib.provider.rrmods import init
             await init(id_string)
             return
         case _:

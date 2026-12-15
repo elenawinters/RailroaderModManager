@@ -98,7 +98,9 @@ def rmm_to_dict(rmm_list):
 def export_modlist(packformat: str, path: Path, mods: list = None):
     modlist = []
     mod_name = {}
-    if not mods:
+    if mods:
+        modlist = mods
+    else:
         for moddat in data.base['mods'].all():
             fileids = json.loads(moddat['fileids']) if moddat['fileids'] else []
             meta = parse_id_string(moddat['modid'])
@@ -114,8 +116,6 @@ def export_modlist(packformat: str, path: Path, mods: list = None):
                 modlist.append(f'{meta.game}-{meta.mod}#{file}{patch}')
                 if moddat['name'] is not None:
                     mod_name[f'{meta.game}-{meta.mod}#{file}{patch}'] = moddat['name']
-    else:
-        modlist = mods
 
     if modlist == []:
         log.error('Failed to export! Modlist is empty!')
