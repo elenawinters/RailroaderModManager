@@ -5,6 +5,7 @@ from lib.system import (
     DOWNLOADS_PATH, CACHE_PATH,
     does_zipfile_exist, dict_upsert
 )
+from lib import system
 from lib.config import config, config_file
 from datetime import datetime, timedelta
 from zipfile import ZipFile, is_zipfile
@@ -45,7 +46,7 @@ async def do_all_pending_files_exist(pending_files):
             continue
     return all_exist
 
-async def refresh_nexus_data_and_install():
+async def refresh_data_and_install():
     check_func = install.check_mod
     mod_ids = sorted([mod['modid'] for mod in data.base['mods'].all() if mod['modid'] is not None])
 
@@ -62,9 +63,9 @@ async def refresh_nexus_data_and_install():
 
     # dumping the VCACHE is mostly a debug thing.
     with open("vcache.json", "w", encoding="utf-8-sig") as f:
-        json.dump(nexus.VCACHE, f, indent=4)
+        json.dump(system.VCACHE, f, indent=4)
 
-    nexus.VCACHE = {}
+    system.VCACHE = {}
 
     if config['settings'].getboolean('offsite_open') == True:
         if datetime.now() - timedelta(days=config['settings'].getint('offsite_frequency')) > datetime.strptime(config['settings']['offsite_last_open'], DATE_FORMAT):
@@ -80,10 +81,8 @@ async def refresh_nexus_data_and_install():
         return
 
     while not await do_all_pending_files_exist(pending_files):
-        # log.info("These messages will display every 10 seconds until all pending update files are present in the Downloads folder.")
         log.info("Please download the missing files above to continue.")
         input("Press any key to initiate installation (if all files are present)...")
-        # await asyncio.sleep(10)
 
     if not TMP_FOLDER.exists(): os.mkdir(TMP_FOLDER)
     if not CACHE_PATH.exists(): os.mkdir(CACHE_PATH)
@@ -92,8 +91,9 @@ async def refresh_nexus_data_and_install():
 
     log.info("All pending update files are present. Proceeding with installation...")
 
-    install.global_patch = data.base['mods'].find_one(modid = 'global-patch').get('patch', None)
-    log.critical(install.global_patch)
+    if db_global_patch := data.base['mods'].find_one(modid = 'global-patch'):
+        log.warning('Global patch is present!! Do not report issues for mods while using patches!!')
+        install.global_patch = db_global_patch.get('patch', None)
 
     try:
         async with asyncio.TaskGroup() as tg:
@@ -124,7 +124,6 @@ async def refresh_nexus_data_and_install():
 
         for identifier in install.detailed_mod_info.keys():
             dict_upsert(prefmods, { f'identifier': identifier, **install.detailed_mod_info[identifier]})
-            # log.debug(identifier)
 
         prefdat['mods'] = prefmods
         prefdat['settings']['mods.allow-dll'] = 1
@@ -140,4 +139,4 @@ if __name__ == "__main__":
     if handle_args():
         sys.exit(0)
 
-    asyncio.run(refresh_nexus_data_and_install())
+    asyncio.run(refresh_data_and_install())

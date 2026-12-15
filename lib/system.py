@@ -7,6 +7,7 @@ import aiofiles
 import platform
 import logging
 import sys
+import re
 import os
 
 log = logging.getLogger(__name__)
@@ -16,6 +17,12 @@ DATE_FORMAT = '%Y-%m-%dT%H:%M:%S.%f'
 TMP_FOLDER = Path(Path.cwd(), 'tmp')
 CACHE_PATH = Path(Path.cwd(), 'cache')
 DOWNLOADS_PATH = Path(Path.home(), "Downloads")
+
+VCACHE = {}
+
+def format_version_string(version_string):
+    matches = re.findall(r'\d+', version_string)
+    return tuple(int(x) for x in matches) if matches else (0,)
 
 def open_url(url):
     # The webbrowser module opens the OS native browser, which in my case is FireDragon.

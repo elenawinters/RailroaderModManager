@@ -26,8 +26,6 @@ log = logging.getLogger(__name__)
 setup_logging(log)
 
 
-
-
 async def check_mod(id_string):
     meta = parse_id_string(id_string)
     match meta.mod:
@@ -43,6 +41,10 @@ async def check_mod(id_string):
                     log.info(f'Offsite mod detected. Opening link to allow the user to check if it needs to be updated. ({meta.version})')
                     system.open_url(meta.version)
                 return 'offsite'
+        case 'rrmods' | 'rrm':
+            from lib.provider.railroadermods import init
+            await init(id_string)
+            return
         case _:
             from lib.provider.nexus import init
             await init(id_string)
@@ -104,9 +106,12 @@ async def install_mods(moddat):
         local_patch = msgpack.unpackb(base64.b64decode(patch)) if patch else None
         payload = base64.b85decode(payload).decode() if payload else None
 
-        patch = msgpack.unpackb(base64.b64decode(global_patch))
-        if local_patch:
-            patch.update(local_patch)
+        if global_patch:
+            patch = msgpack.unpackb(base64.b64decode(global_patch))
+            if local_patch:
+                patch.update(local_patch)
+        else:
+            patch = local_patch
 
 
         # log.debug(f'Patch: {patch} | Payload: {payload} | File: {pending_file}')
@@ -120,7 +125,7 @@ async def install_mods(moddat):
                 log.warning(f'Refusing to install `{file}` for `{moddat['name']}` because it is probably already installed. ' \
                             'This warning only appears when an info.json and a definition.json appear in the same folder. It\'s usually safe to ignore this warning.')
                 continue
-            if 'skipFolders' in patch:
+            if patch and 'skipFolders' in patch:  # should really find a way to move this to patchlib at some point
                 pcontent = patch['skipFolders']
                 flist = pcontent if isinstance(pcontent, list) else [pcontent]
                 if [x for x in flist if x.lower() == file.parent.name.lower()]:

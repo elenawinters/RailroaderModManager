@@ -233,7 +233,7 @@ For one, a `gameloc` entry for any given game needs to exist and be valid in the
 
 ## Offsite Mods
 
-Sometimes, especially in the case of Railroader, mod makers will host mods on their own websites (like in the case of Alina's mods). This means that ***you*** are responsible for installing and updating these. RMM in it's current state cannot do it, and likely never will. This also applies to mods that only release on GitHub. This tool only knows how to pull from Nexus Mods.
+Sometimes, especially in the case of Railroader, mod makers will host mods on their own websites (like in the case of Alina's mods). This means that ***you*** are responsible for installing and updating these. RMM in it's current state cannot do it, and likely never will.
 
 If you wish to provide a list of URLs for RMM to open when the user imports a modpack, you can do it like so:
 
@@ -248,11 +248,51 @@ offsite-url@https://rmh.alinanova.dev/mod/da44df04-5e79-4cce-92fc-909d9cbb33fd
 
 RMM will open these in the browser for the user to install every time RMM is run.
 
+### GitHub Mod Provider (Not Currently Implemented)
+
+Sometimes, mod authors choose to only put their mods on GitHub. RMM has limited support for this. You will need a GitHub API token.
+
+```
+railroader-github%Reaper8f/Railroader-MapEnhancer$tile;packs
+```
+
+### RailroaderMods Mod Provider
+
+RailroaderMods is a third party site for downloading Railroader mods. Mods from this provider have a similar RMM format to Github hosted mods.
+
+```
+railroader-rrm%slug/eta
+railroader-rrmods%slug/graffiti
+```
+
+The namespace field (`slug`) is required, but can be set to anything. All that matters is the mod's identifier.
+
+###### Disclaimer
+
+I do not endorse or have any involvement with RailroaderMods.
+
+
 ### VCACHE
 
-You may notice that a file gets generated called `vcache.json`. The VCACHE is RMM's way to keep track of data returned by the Nexus Mods API. If there are 2 RMM entries for 1 mod (say, a scripts file and a locomotive file), we only need to hit the API once.
+You may notice that a file gets generated called `vcache.json`. The VCACHE is RMM's way to keep track of data returned by Provider APIs. If there are 2 RMM entries for 1 mod (say, a scripts file and a locomotive file), we only need to hit the API once.
 
 The reason it is being logged is for debugging purposes.
+
+
+## Stance on AI Usage.
+
+This software was created without the use of AI. Pull Requests made entirely with AI are heavily discouraged.
+
+I don't mind if you use AI as a tool to assist with your development, but if something is entirely AI generated, that's a big no from me.
+
+## License
+
+At this current moment, RMM is ARR / All Rights Reserved.
+
+## Contact
+
+If you need to contact me, please reach out via [Discord](https://discord.com/users/227161120069124096). I am most likely to respond if you are a member of the official Railroader discord or the (mostly dead) Railroader Modding discord.
+
 
 <!-- ## Want to support my work?
 
@@ -261,5 +301,7 @@ You really don't have to. In fact, I'd prefer if you don't.
 I'm making this for me, but if you really really really really **really** want to support me, you can do so on my [Ko-fi](https://ko-fi.com/elenaberry).
 
 Again, no pressure. I've put it at the bottom here for a reason. I don't wanna bother anyone.
+
+
 lol, forgot this was here. i should probably remove this
  -->

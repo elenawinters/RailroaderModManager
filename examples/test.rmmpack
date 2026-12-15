@@ -1,22 +1,8 @@
 
 
+railroader-1862!legacy  # Tetz's Locomotive Traction
 
-# mods that load just fine
-railroader-1862$experimental  # Tetz's Diesel Traction
-
-
-
-
-# *mods that don't actually load cuz they really want Harmony to be present and it's not*
-# railroader-1383  # Decouple and Couple Tenders
-# railroader-212   # Discount
-# railroader-257  # passenger helper
-
-
-
-
-# dumbasses still using UMM for some reason (would love to know the reason)
-# railroader-1333  # Extended Car Tags
-
+# rrmods or rrm will work here.
+railroader-rrmods%jamesplotts/eta
 
 

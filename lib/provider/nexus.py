@@ -118,10 +118,6 @@ def format_nexus_file_data(moddata, meta):
         versions[DELIMITER.join([str(version['version']), str(version['file_id']), str(version['name'])])] = version
     return OrderedDict(reversed(list(versions.items())))
 
-def formatted_version_string(version_string):
-    matches = re.findall(r'\d+', version_string)
-    return tuple(int(x) for x in matches) if matches else (0,)
-
 def search_nexus_file_data(versions, meta):
     results = []
 
@@ -153,7 +149,7 @@ def search_nexus_file_data(versions, meta):
     if meta.version:
         target_version = meta.version
         if meta.version == 'latest':
-            paired = [(v.split(DELIMITER)[0], formatted_version_string(v.split(DELIMITER)[0])) for v in versions.keys()]
+            paired = [(v.split(DELIMITER)[0], system.format_version_string(v.split(DELIMITER)[0])) for v in versions.keys()]
             target_version = max(paired, key=lambda pair: pair[1])[0]
 
         for key in versions.keys():
@@ -169,7 +165,6 @@ def search_nexus_file_data(versions, meta):
         return results
     return results
 
-VCACHE = {}
 async def fetch_nexus_file_info(id_string):
     meta = parse_id_string(id_string)
     
@@ -177,14 +172,15 @@ async def fetch_nexus_file_info(id_string):
     if not data: 
         log.error(f"No data returned for {id_string}")
         return None
-    
-    if f"{meta.game}-{meta.mod}" in VCACHE:
-        log.debug(f"Using VCACHE for {meta.game}-{meta.mod}")
+
+    cache_id = f"{meta.game}-{meta.mod}"
+    if cache_id in system.VCACHE:
+        log.debug(f"Using VCACHE for {cache_id}")
     else:
-        VCACHE[f"{meta.game}-{meta.mod}"] = format_nexus_file_data(data, meta)
+        system.VCACHE[cache_id] = format_nexus_file_data(data, meta)
 
     log.debug('Starting search...')
-    result = search_nexus_file_data(VCACHE[f"{meta.game}-{meta.mod}"], meta)
+    result = search_nexus_file_data(system.VCACHE[cache_id], meta)
     log.debug(f"Number of search results for {id_string}: {len(result)}")
     log.debug('Search concluded!')
 
@@ -237,7 +233,7 @@ async def init(id_string):
             return
 
         file_glob = f'* {meta.mod} * {datetime.fromisoformat(file['uploaded_time']).strftime('%Y-%m-%dT%H-%MZ')} {Sqids().encode([file['uid']])}.zip'
-        log.critical(fnmatch.fnmatch(file_glob, file['file_name']))
+        # log.debug(fnmatch.fnmatch(file_glob, file['file_name']))
         if not fnmatch.fnmatch(file_glob, file['file_name']):
             file['file_name'] = file_glob
 

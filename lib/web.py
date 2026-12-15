@@ -1,13 +1,14 @@
-# 2020-2025 ElenaBerry
+# 2020-2026 ElenaBerry
 import logging
 import httpx
 
 log = logging.getLogger(__name__)
 
 class Client:
-    def __init__(self, url, timeout=5, **kwargs):
+    def __init__(self, url, timeout=5, stream=False, **kwargs):
         self.timeout = timeout
         self.kwargs = kwargs
+        self.stream = stream
         self.url = url
 
     def post(self, json):
@@ -26,7 +27,10 @@ class Client:
     def get(self):
         try:
             with httpx.Client() as client:
-                r = client.get(url=self.url, timeout=self.timeout, **self.kwargs)
+                if self.stream:
+                    r = client.stream("GET", url=self.url, timeout=self.timeout, **self.kwargs)
+                else:
+                    r = client.get(url=self.url, timeout=self.timeout, **self.kwargs)
             return r
         except httpx._exceptions.ConnectTimeout:
             log.error(f'{self.url} Connect Timeout')
@@ -52,7 +56,10 @@ class Client:
     async def async_get(self):
         try:
             async with httpx.AsyncClient() as client:
-                r = await client.get(url=self.url, timeout=self.timeout, **self.kwargs)
+                if self.stream:
+                    r = await client.stream("GET", url=self.url, timeout=self.timeout, **self.kwargs)
+                else:
+                    r = await client.get(url=self.url, timeout=self.timeout, **self.kwargs)
             return r
         except httpx._exceptions.ConnectTimeout:
             log.error(f'{self.url} Connect Timeout')
